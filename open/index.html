@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#192a1d">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex">
+    <title>Открыть в приложении — Время ароматов</title>
+    <link rel="icon" href="../icon.png">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+      header, footer { justify-content:center }
+      main { align-self:center; padding:24px 0 6svh; text-align:center }
+      .mark { position:relative; width:clamp(96px,17svh,148px); margin:0 auto 4svh }
+      .mark img { display:block; width:100%; border-radius:24%; box-shadow:0 12px 40px #05150966 }
+      .mark::after { content:""; position:absolute; inset:24% -44% -20% 62%; background:url(../jasmine.webp) center / contain no-repeat }
+      h1 { font-size:clamp(42px,8vw,78px); text-wrap:balance; line-height:1 }
+      p { font-size:clamp(14px,1.3vw,17px); max-width:32em; margin:22px auto; color:var(--soft); text-wrap:balance }
+      #open { display:inline-flex; align-items:center; justify-content:center; min-height:54px; margin:6px auto 13px; padding:12px 36px; border-radius:14px; color:#192a1d; font-weight:700; background:linear-gradient(112deg,#fff1ce,#e6ce94); text-decoration:none }
+      #open:hover { filter:brightness(1.05) }
+      .more { display:flex; align-items:center; justify-content:center; width:fit-content; margin:auto; min-height:44px; color:var(--gold) }
+    </style>
+  </head>
+  <body class="home">
+    <header>
+      <a class="brand" href="../"><img src="../wordmark.webp" width="900" height="156" alt="Время ароматов"></a>
+    </header>
+    <main>
+      <div class="mark"><img src="../icon.png" alt=""></div>
+      <h1 id="title">Время ароматов</h1>
+      <p id="prompt">Откройте ссылку на iPhone с установленным приложением «Время ароматов».</p>
+      <a id="open" href="vremya://home">Открыть в приложении</a>
+      <a class="more" href="../">О приложении</a>
+    </main>
+    <footer>
+      <nav aria-label="Информация">
+        <a href="../support.html">Поддержка</a>
+        <a href="../privacy.html">Конфиденциальность</a>
+        <a href="../terms.html">Условия</a>
+      </nav>
+    </footer>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const to = params.getAll('to').length === 1 ? params.get('to') : '';
+      const sizes = params.getAll('ml');
+      const ml = sizes.length === 1 && /^[1-9]\d{0,3}$/.test(sizes[0]) ? sizes[0] : '';
+      const titles = new Map([
+        ['catalog','Каталог'], ['favorites','Избранное'], ['cart','Корзина'], ['fragrances','Ароматы'],
+        ['chat','Чат с магазином'], ['profile','Личный кабинет'], ['orders','Мои заказы'],
+        ['notifications','Уведомления'], ['settings/notifications','Уведомления'],
+        ['settings/club','Бонусы'], ['settings/support','Помощь'], ['home','Время ароматов']
+      ]);
+      let title = titles.get(to);
+      let destination = to;
+      if (/^product\/[a-z0-9][a-z0-9_-]{0,119}$/.test(to)) {
+        title = 'Карточка аромата';
+        if (ml) destination += '?ml=' + ml;
+      } else if (/^brand\/[a-z0-9][a-z0-9 -]{0,63}$/i.test(to)) {
+        title = 'Ароматы бренда';
+        destination = to.toLowerCase().replace(/ +/g, '-');
+      } else if (/^(order|tracking)\/[1-9]\d{0,9}$/.test(to) && Number(to.split('/')[1]) <= 2147483647) {
+        title = to.startsWith('order/') ? 'Ваш заказ' : 'Статус доставки';
+      }
+      if (title) {
+        document.querySelector('#title').textContent = title;
+        document.querySelector('#open').href = 'vremya://' + destination;
+      } else {
+        document.querySelector('#prompt').textContent = 'Ссылка неполная. Вы можете открыть главную страницу приложения.';
+      }
+    </script>
+  </body>
+</html>
